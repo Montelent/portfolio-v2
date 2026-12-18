@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 
-type PublicFirebaseConfig = {
+type PublicPortfolioConfig = {
     VITE_FIREBASE_API_KEY?: string;
     VITE_FIREBASE_AUTH_DOMAIN?: string;
     VITE_FIREBASE_PROJECT_ID?: string;
@@ -10,17 +10,17 @@ type PublicFirebaseConfig = {
     VITE_FIREBASE_MESSAGING_SENDER_ID?: string;
     VITE_FIREBASE_APP_ID?: string;
     VITE_FIREBASE_MEASUREMENT_ID?: string;
+    VITE_CLOUDINARY_CLOUD_NAME?: string;
 };
 
 declare global {
     interface Window {
-        __PORTFOLIO_CONFIG__?: PublicFirebaseConfig;
+        __PORTFOLIO_CONFIG__?: PublicPortfolioConfig;
     }
 }
 
-// Cloudflare Workers can supply public Firebase settings at request time.
-// Other hosts (Vercel, Cloudflare Pages, static hosts) keep using Vite's
-// build-time environment values. Runtime values take precedence when present.
+// Cloudflare Workers can supply public settings at request time. Other hosts
+// (Vercel, Cloudflare Pages, static hosts) keep using Vite build-time values.
 const runtimeConfig = typeof window !== "undefined" ? window.__PORTFOLIO_CONFIG__ : undefined;
 
 const firebaseConfig = {
@@ -53,3 +53,8 @@ export const db = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 export const auth = getAuth(app);
+
+// Cloudinary cloud name is public configuration. Prefer Worker runtime config,
+// then fall back to Vite's build-time environment on other hosting providers.
+export const cloudinaryCloudName =
+    runtimeConfig?.VITE_CLOUDINARY_CLOUD_NAME || import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "";
