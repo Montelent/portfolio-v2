@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -9,11 +9,11 @@ import {
 import { usePortfolioStore } from '../../store/portfolioStore';
 import { useToast } from '../ui/Toast';
 
-import { AdminDashboard } from './panels/AdminDashboard';
-import { AdminProjects } from './panels/AdminProjects';
-import { AdminSkills } from './panels/AdminSkills';
-import { AdminSettings } from './panels/AdminSettings';
-import { AdminCertificates } from './panels/AdminCertificates';
+const AdminDashboard = lazy(() => import('./panels/AdminDashboard').then(module => ({ default: module.AdminDashboard })));
+const AdminProjects = lazy(() => import('./panels/AdminProjects').then(module => ({ default: module.AdminProjects })));
+const AdminSkills = lazy(() => import('./panels/AdminSkills').then(module => ({ default: module.AdminSkills })));
+const AdminSettings = lazy(() => import('./panels/AdminSettings').then(module => ({ default: module.AdminSettings })));
+const AdminCertificates = lazy(() => import('./panels/AdminCertificates').then(module => ({ default: module.AdminCertificates })));
 
 const NAV_GROUPS = [
     {
@@ -336,7 +336,9 @@ export const AdminPanel = () => {
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.2 }}
                         >
-                            {renderPanel()}
+                            <Suspense fallback={<div className="min-h-[280px] flex items-center justify-center text-sm text-gray-400" role="status">Loading admin section…</div>}>
+                                {renderPanel()}
+                            </Suspense>
                         </motion.div>
                     </AnimatePresence>
                 </div>
