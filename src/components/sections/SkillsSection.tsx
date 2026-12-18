@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { usePortfolioStore } from '../../store/portfolioStore';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 
 export const SkillsSection = () => {
     const { skills } = usePortfolioStore();
@@ -44,8 +45,12 @@ export const SkillsSection = () => {
                             title={tech.name}
                         >
                             <img
-                                src={tech.icon}
+                                src={optimizeImageUrl(tech.icon, 128)}
                                 alt={tech.name}
+                                loading="lazy"
+                                decoding="async"
+                                width={64}
+                                height={64}
                                 className={`w-12 h-12 md:w-16 md:h-16 object-contain transition-all duration-300 opacity-80 drop-shadow-[0_0_8px_rgba(255,255,255,0.1)] group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] group-hover:opacity-100 group-hover:scale-110 ${tech.name?.toLowerCase().includes('next') ? 'invert opacity-60' : ''}`}
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                             />
