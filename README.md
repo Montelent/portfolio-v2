@@ -54,8 +54,9 @@ The repository includes `wrangler.toml` and `worker/index.js`. They configure th
 - Build/deploy command: `npm run deploy:workers`
 - Local Worker preview: `npm run preview:workers`
 - Health endpoint: `/__health`
-- Configure `VITE_*` values in the Worker's build environment before the Vite build.
-- Configure private runtime Worker values under the Worker's Variables and Secrets settings. They are available only to server-side Worker code through `env`.
+- Configure any required build-time `VITE_*` values in the Worker's build environment.
+- Configure Firebase browser settings and `VITE_CLOUDINARY_CLOUD_NAME` as Text variables in the Worker's Variables and Secrets settings; the Worker exposes only the explicit public allowlist through `/runtime-config.js`.
+- Keep API secrets, signing keys, and service-account credentials server-side; they are never exposed by the runtime config endpoint.
 
 **Important:** Vite's `VITE_*` variables are build-time browser values, not private secrets. Any value prefixed with `VITE_` is bundled into public JavaScript. Never put private tokens, signing keys or service-account credentials there. Firebase client configuration and EmailJS public keys are identifiers; enforce authorization with Firebase Security Rules and provider-side controls.
 
