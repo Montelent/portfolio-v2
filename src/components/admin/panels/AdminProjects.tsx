@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, Reorder, useDragControls } from 'framer-motion';
 import { Plus, Pencil, Trash2, ExternalLink, Star, X, Save, GripVertical } from 'lucide-react';
@@ -25,6 +25,12 @@ const EMPTY_PROJECT: Omit<Project, 'id'> = {
     role: '',
 };
 
+type ProjectFormState = Omit<Project, 'id' | 'technologies' | 'features'> & {
+    id?: string;
+    technologiesStr: string;
+    featuresStr: string;
+};
+
 const ProjectForm = ({
     project,
     onSave,
@@ -39,7 +45,7 @@ const ProjectForm = ({
     const { siteConfig } = usePortfolioStore();
     const categories = siteConfig.projectCategories || ['web', 'mobile'];
 
-    const [form, setForm] = useState<any>({
+    const [form, setForm] = useState<ProjectFormState>({
         ...EMPTY_PROJECT,
         category: categories[0] || '',
         ...project,
@@ -49,11 +55,12 @@ const ProjectForm = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        const { technologiesStr, featuresStr, ...projectFields } = form;
         const saved: Project = {
-            ...form,
+            ...projectFields,
             id: form.id || `project-${Date.now()}`,
-            technologies: form.technologiesStr.split(',').map((t: string) => t.trim()).filter(Boolean),
-            features: form.featuresStr.split('\n').map((f: string) => f.trim()).filter(Boolean),
+            technologies: technologiesStr.split(',').map((technology) => technology.trim()).filter(Boolean),
+            features: featuresStr.split('\n').map((feature) => feature.trim()).filter(Boolean),
         };
         onSave(saved);
     };
@@ -288,12 +295,15 @@ export const AdminProjects = () => {
     const filtered = filterCat === 'all' ? projects : projects.filter(p => p.category === filterCat);
     const sorted = [...filtered].sort((a, b) => (a.order || 99) - (b.order || 99));
 
-    const [localProjects, setLocalProjects] = useState(sorted);
-
-    // Sync local order when global changes
-    useEffect(() => {
-        setLocalProjects([...filtered].sort((a, b) => (a.order || 99) - (b.order || 99)));
-    }, [projects, filterCat]);
+    const [dragOrder, setDragOrder] = useState<{
+        sourceProjects: Project[];
+        filterCat: string;
+        items: Project[];
+    } | null>(null);
+    const localProjects = dragOrder?.sourceProjects === projects && dragOrder.filterCat === filterCat
+        ? dragOrder.items
+        : sorted;
+    const setLocalProjects = (items: Project[]) => setDragOrder({ sourceProjects: projects, filterCat, items });
 
     const handleDragEnd = async () => {
         const hasChanged = localProjects.some((p, i) => p.id !== sorted[i]?.id);
