@@ -180,6 +180,7 @@ export const HeroSection = () => {
                             alt="Software Engineering Illustration"
                             loading="lazy"
                             decoding="async"
+                            fetchPriority="low"
                             width={500}
                             height={500}
                             className="w-[90%] max-w-[500px] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)]"
