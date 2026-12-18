@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect, useMemo } from 'react';
 import { Github, Linkedin, Instagram } from 'lucide-react';
 import { usePortfolioStore } from '../../store/portfolioStore';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 
 export const HeroSection = () => {
     const { siteConfig } = usePortfolioStore();
@@ -175,8 +176,12 @@ export const HeroSection = () => {
                         className="hidden md:flex flex-col items-center justify-center relative"
                     >
                         <img
-                            src={siteConfig.heroGif || '/se.gif'}
+                            src={optimizeImageUrl(siteConfig.heroGif || '/se.gif', 800)}
                             alt="Software Engineering Illustration"
+                            loading="lazy"
+                            decoding="async"
+                            width={500}
+                            height={500}
                             className="w-[90%] max-w-[500px] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)]"
                         />
                     </motion.div>
