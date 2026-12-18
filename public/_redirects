@@ -1,3 +1,0 @@
-# SPA fallback for Cloudflare Pages direct navigation and refreshes.
-# Cloudflare Pages also provides automatic SPA fallback when no 404.html exists.
-/*    /index.html   200
