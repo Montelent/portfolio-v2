@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { UploadCloud, X, Loader2, Image as ImageIcon, Maximize } from 'lucide-react';
+import { cloudinaryCloudName } from '../../config/firebase';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 
 interface ImageUploadProps {
     value: string;
@@ -37,11 +39,11 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
             return;
         }
 
-        // Check for environment variables.
-        const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+        // Runtime configuration is used on Cloudflare Workers; other hosts fall back to Vite env.
+        const cloudName = cloudinaryCloudName;
 
         if (!cloudName || !/^[a-zA-Z0-9_-]+$/.test(cloudName)) {
-            setError("Cloudinary config missing. Please check your .env");
+            setError("Cloudinary is not configured. Set VITE_CLOUDINARY_CLOUD_NAME in the hosting environment.");
             return;
         }
 
@@ -101,7 +103,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                             <span className="text-xs truncate px-4">{value.split('/').pop()}</span>
                         </div>
                     ) : (
-                        <img src={value} alt="Uploaded preview" className="w-full h-auto object-contain max-h-[160px]" />
+                        <img src={optimizeImageUrl(value, 560)} alt="Uploaded preview" loading="lazy" decoding="async" width={560} height={360} className="w-full h-auto object-contain max-h-[160px]" />
                     )}
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-sm">
                         <button
@@ -184,8 +186,9 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <X size={24} />
                     </button>
                     <img
-                        src={value}
+                        src={optimizeImageUrl(value, 1800)}
                         alt="Full screen preview"
+                        decoding="async"
                         className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.5)] cursor-default"
                         onClick={(e) => e.stopPropagation()}
                     />
