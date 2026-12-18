@@ -65,7 +65,7 @@ export default {
 
     if (url.pathname.startsWith("/assets/")) {
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
-    } else if (/\\.(?:avif|webp|png|jpe?g|gif|svg|ico|woff2?)$/i.test(url.pathname)) {
+    } else if (/\.(?:avif|webp|png|jpe?g|gif|svg|ico|woff2?)$/i.test(url.pathname)) {
       // Public assets use stable filenames, so cache for a month but revalidate later.
       headers.set("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
     } else if (url.pathname.endsWith(".html") || url.pathname === "/") {
