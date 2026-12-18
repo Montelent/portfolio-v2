@@ -4,7 +4,7 @@
  * Only the Firebase Web SDK's public configuration is exposed to the browser.
  * Never add private keys, service-account credentials, or provider secrets here.
  */
-const PUBLIC_FIREBASE_KEYS = [
+const PUBLIC_CONFIG_KEYS = [
   "VITE_FIREBASE_API_KEY",
   "VITE_FIREBASE_AUTH_DOMAIN",
   "VITE_FIREBASE_PROJECT_ID",
@@ -12,6 +12,8 @@ const PUBLIC_FIREBASE_KEYS = [
   "VITE_FIREBASE_MESSAGING_SENDER_ID",
   "VITE_FIREBASE_APP_ID",
   "VITE_FIREBASE_MEASUREMENT_ID",
+  // Public Cloudinary account identifier; never expose API secrets here.
+  "VITE_CLOUDINARY_CLOUD_NAME",
 ];
 
 export default {
@@ -30,12 +32,12 @@ export default {
       );
     }
 
-    // Inject only an explicit allowlist of Firebase browser config values.
-    // These values are identifiers intended for client-side Firebase SDK use,
-    // not secrets. Other Worker variables/secrets are never serialized.
+    // Inject only explicitly allowlisted public browser configuration values.
+    // Firebase settings and the Cloudinary cloud name are not authorization secrets.
+    // Other Worker variables/secrets are never serialized.
     if (url.pathname === "/runtime-config.js") {
       const config = Object.fromEntries(
-        PUBLIC_FIREBASE_KEYS.map((key) => [key, typeof env[key] === "string" ? env[key] : ""]),
+        PUBLIC_CONFIG_KEYS.map((key) => [key, typeof env[key] === "string" ? env[key] : ""]),
       );
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c");
 
@@ -63,6 +65,9 @@ export default {
 
     if (url.pathname.startsWith("/assets/")) {
       headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    } else if (/\\.(?:avif|webp|png|jpe?g|gif|svg|ico|woff2?)$/i.test(url.pathname)) {
+      // Public assets use stable filenames, so cache for a month but revalidate later.
+      headers.set("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
     } else if (url.pathname.endsWith(".html") || url.pathname === "/") {
       headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     }
