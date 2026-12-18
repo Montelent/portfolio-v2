@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ExternalLink, Github, Calendar, FolderOpen, Star, Check } from 'lucide-react';
 import { usePortfolioStore } from '../store/portfolioStore';
 import { Footer } from '../components/layout/Footer';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { updateProjectDocumentMeta } from '../lib/updateProjectDocumentMeta';
 import { optimizeImageUrl } from '../lib/optimizeImageUrl';
 
@@ -11,18 +11,13 @@ export const ProjectDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { projects, projectsLoaded, siteConfig } = usePortfolioStore();
-    const [project, setProject] = useState(projects.find(p => p.id === id));
+    const project = projects.find(p => p.id === id);
 
     useEffect(() => {
-        if (projectsLoaded) {
-            const found = projects.find(p => p.id === id);
-            if (found) {
-                setProject(found);
-            } else {
-                navigate('/');
-            }
+        if (projectsLoaded && !project) {
+            navigate('/', { replace: true });
         }
-    }, [id, projects, projectsLoaded, navigate]);
+    }, [projectsLoaded, project, navigate]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
