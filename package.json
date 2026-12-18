@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:workers": "npm run build && npx wrangler dev",
+    "deploy:workers": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

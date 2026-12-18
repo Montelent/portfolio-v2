@@ -1,84 +1,76 @@
-# Next-Generation Developer Portfolio 🚀
+# Montelent Portfolio
 
-A high-performance, ultra-modern developer portfolio website designed with a dark, immersive aesthetic. Built for speed, seamless animations, and absolute administrative control via a fully functional backend dashboard.
+A React, TypeScript and Vite portfolio with Firebase-backed content management, project pages and an admin dashboard.
 
-![Portfolio Preview Showcase](public/preview.png)
+## Stack
 
-## 📌 Key Features
+- React 19, TypeScript and Vite
+- Tailwind CSS, Framer Motion and Lucide
+- Zustand for application state
+- Firebase Authentication and Cloud Firestore
+- Cloudinary for image hosting
+- EmailJS for the client-side contact form
 
-*   **Dark-Themed Aesthetic:** High-quality, glassmorphic UI elements built on a sleek, minimalist zinc/black backdrop. 
-*   **Fully Configurable Admin Panel:** No hardcoded data! Securely log into a hidden `/admin` dashboard to seamlessly manage your Projects, Skills, Certificates, Hero text, and Social Links.
-*   **Fluid Framer Animations:** Natively utilizes `framer-motion` for complex entering, scrolling, and hover animations, providing a luxury app-like feel.
-*   **Full Screen Project Details Mode:** Easily click into any major project to automatically spawn a dedicated `/project/:id` page packed with deeper details, rich media, and tech-stack information.
-*   **Firebase Backend:** Real-time data storage, authentication, and image handling completely powered by Firebase Firestore and Authentication.
-*   **Advanced SEO Ready:** Pre-configured with rich `OpenGraph`, `Twitter Cards`, `JSON-LD Schema`, and cleanly generated HTML headers for high search-engine indexing scores.
+## Local development
 
----
+Requires Node.js 22 or newer.
 
-## 🛠 Tech Stack
-
-*   **Framework:** [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
-*   **Language:** [TypeScript](https://www.typescriptlang.org/)
-*   **Styling:** [Tailwind CSS 3](https://tailwindcss.com/)
-*   **Motion & Animation:** [Framer Motion](https://www.framer.com/motion/)
-*   **Global State Management:** [Zustand](https://docs.pmnd.rs/zustand/getting-started/introduction)
-*   **Icons:** [Lucide React](https://lucide.dev/)
-*   **Backend & DB:** [Firebase Firestore & Auth](https://firebase.google.com/)
-*   **Routing:** React Router DOM v6
-
----
-
-## 💻 Running the App Locally
-
-### 1. Prerequisites
-You need to have [Node.js](https://nodejs.org/) installed on your machine.
-Ensure you have set up a valid Firebase Database and Web App.
-
-### 2. Install Dependencies
-Clone the repository and install the standard NPM packages:
 ```bash
-npm install
-```
-
-### 3. Environment Variables
-Create a standard `.env` file in the root directory of your project. You will need to add your personal Firebase config variables here in order for the application to properly stream data:
-```env
-VITE_FIREBASE_API_KEY=your_api_key_here
-VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain_here
-VITE_FIREBASE_PROJECT_ID=your_project_id_here
-VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket_here
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id_here
-VITE_FIREBASE_APP_ID=your_app_id_here
-```
-
-### 4. Start Development Server
-```bash
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
-Navigate to `http://localhost:5173`. 
 
----
+Fill in the Firebase values in `.env.local`. Optional Cloudinary and EmailJS settings are documented in `.env.example`. Do not commit real environment files.
 
-### 🔒 Accessing the Admin Panel
+## Build and checks
 
-The Admin portal is securely hidden from public view. It is responsible for allowing you to edit the text, images, and projects displayed directly on the live portfolio.
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-![Admin Dashboard Preview](public/adminpannel.png)
+The production build is written to `dist/`.
 
-1. Navigate to `http://your-website.com/admin`
-2. Enter your authorized Firebase User credentials.
-3. Manage the content organically through the Dashboard sidebar!
+## Cloudflare deployment
 
----
+The project supports both **Cloudflare Pages** and **Cloudflare Workers Static Assets**. Choose one as the production target for `portfolio.montelent.com`; do not bind the same production hostname to both.
 
-## 🚀 Deployment
+### Cloudflare Pages
 
-This project is highly optimized for deployment on hosts like **Vercel** or **Netlify**.
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: repository root
+- Configure all `VITE_*` values from `.env.example` in the Pages project's Production and Preview build environment settings.
+- Add `portfolio.montelent.com` as a custom domain.
 
-*   Ensure your build command is set to `npm run build`.
-*   Ensure the output directory is configured as `dist`.
-*   Make sure to securely add your Firebase keys into your host's **Environment Variable Configurator**.
-*   (Vercel automatically understands the included `vercel.json` file for routing.)
+The `public/_redirects` and `public/_headers` files configure SPA route fallback and baseline response headers for Pages.
 
----
-*Architected with ❤️ for modern software engineers.*
+### Cloudflare Workers Static Assets
+
+The repository includes `wrangler.toml` and `worker/index.js`. They configure the `dist/` directory as the `ASSETS` binding and use a Worker entry point.
+
+- Build/deploy command: `npm run deploy:workers`
+- Local Worker preview: `npm run preview:workers`
+- Health endpoint: `/__health`
+- Configure `VITE_*` values in the Worker's build environment before the Vite build.
+- Configure private runtime Worker values under the Worker's Variables and Secrets settings. They are available only to server-side Worker code through `env`.
+
+**Important:** Vite's `VITE_*` variables are build-time browser values, not private secrets. Any value prefixed with `VITE_` is bundled into public JavaScript. Never put private tokens, signing keys or service-account credentials there. Firebase client configuration and EmailJS public keys are identifiers; enforce authorization with Firebase Security Rules and provider-side controls.
+
+See [docs/CLOUDFLARE_DEPLOYMENT.md](docs/CLOUDFLARE_DEPLOYMENT.md) for the full setup, DNS, Firebase and verification checklist.
+
+## Admin and Firebase security
+
+The admin panel uses Firebase Authentication plus the Firestore `admins/{uid}` allowlist. Firestore authorization is enforced by `firestore.rules`; hiding the admin route in the frontend is not a security boundary.
+
+Deploy and verify the Firestore rules in the intended Firebase project. Add the production hostname to Firebase Authentication's authorized domains. Never allow the public client to create or edit admin allowlist records.
+
+## SEO
+
+The canonical domain is `https://portfolio.montelent.com/`. The initial HTML contains the main metadata and Person structured data; the app can also update selected metadata from its Firebase site configuration. The sitemap currently lists the homepage. Dynamic project pages should not be added to the sitemap until a reliable, public project URL inventory is generated.
+
+## CI
+
+GitHub Actions runs ESLint and a production build on pull requests and pushes to the main and maintenance branches. A successful CI run verifies code quality checks and compilation; it does not verify Firebase credentials, Cloudflare DNS, provider configuration or production behavior.
