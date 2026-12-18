@@ -65,7 +65,7 @@ See [docs/CLOUDFLARE_DEPLOYMENT.md](docs/CLOUDFLARE_DEPLOYMENT.md) for the full 
 
 The admin panel uses Firebase Authentication plus the Firestore `admins/{uid}` allowlist. Firestore authorization is enforced by `firestore.rules`; hiding the admin route in the frontend is not a security boundary.
 
-Deploy and verify the Firestore rules in the intended Firebase project. Add the production hostname to Firebase Authentication's authorized domains. Never allow the public client to create or edit admin allowlist records.
+Deploy and verify the Firestore rules in the intended Firebase project. Add the production hostname to Firebase Authentication's authorized domains. Never allow the public client to create or edit admin allowlist records. See [docs/SECURITY_HARDENING.md](docs/SECURITY_HARDENING.md) for the Phase 2 security checklist covering Firebase App Check, Cloudinary upload presets, EmailJS abuse controls, and verification.
 
 ## SEO
 
