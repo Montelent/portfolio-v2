@@ -13,7 +13,7 @@ const SkillForm = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSave({ ...form, id: (form as any).id || `skill-${Date.now()}` } as Skill);
+        onSave({ ...form, id: form.id || `skill-${Date.now()}` } as Skill);
     };
 
     return createPortal(
