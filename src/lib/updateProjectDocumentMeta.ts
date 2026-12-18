@@ -35,10 +35,19 @@ export function updateProjectDocumentMeta(project: Project, siteConfig: SiteConf
     const siteName = siteConfig.name?.trim() || 'Portfolio';
     const title = `${project.title} | ${siteName}`;
     const description = (project.desc || `Explore ${project.title}, a project by ${siteName}.`)
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 300);
-    const baseUrl = siteConfig.siteUrl?.trim() || window.location.origin;
+    const configuredBase = siteConfig.siteUrl?.trim() || window.location.origin;
+    let baseUrl = window.location.origin;
+    try {
+        const parsedBase = new URL(configuredBase);
+        if (parsedBase.protocol === 'https:' || parsedBase.protocol === 'http:') {
+            baseUrl = parsedBase.origin;
+        }
+    } catch {
+        // Fall back to the current origin if the editable site URL is malformed.
+    }
     const canonical = new URL(`/project/${encodeURIComponent(project.id)}`, baseUrl).href;
     const image = safeImageUrl(project.image) || safeImageUrl(siteConfig.ogImage) || safeImageUrl(siteConfig.profileImage);
 
@@ -75,7 +84,7 @@ export function updateProjectDocumentMeta(project: Project, siteConfig: SiteConf
         ...(project.technologies?.length ? { keywords: project.technologies.join(', ') } : {}),
         creator: { '@type': 'Person', name: siteName, url: new URL('/', baseUrl).href },
         mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-        ...(project.url ? { sameAs: project.url } : {}),
+        ...(safeImageUrl(project.url) ? { sameAs: project.url } : {}),
     };
 
     let script = document.getElementById('project-jsonld') as HTMLScriptElement | null;
