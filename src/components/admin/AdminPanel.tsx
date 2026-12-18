@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { usePortfolioStore } from '../../store/portfolioStore';
 import { useToast } from '../ui/Toast';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 
 const AdminDashboard = lazy(() => import('./panels/AdminDashboard').then(module => ({ default: module.AdminDashboard })));
 const AdminProjects = lazy(() => import('./panels/AdminProjects').then(module => ({ default: module.AdminProjects })));
@@ -234,7 +235,7 @@ export const AdminPanel = () => {
                                 }}
                             >
                                 {siteConfig.profileImage ? (
-                                    <img src={siteConfig.profileImage} alt={siteConfig.name} className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                                    <img src={optimizeImageUrl(siteConfig.profileImage, 160)} alt={siteConfig.name} loading="lazy" decoding="async" width={40} height={40} className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                                 ) : (
                                     initials
                                 )}
