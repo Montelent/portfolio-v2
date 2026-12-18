@@ -1,10 +1,10 @@
 /**
  * Cloudflare Worker entry point for the portfolio's Static Assets deployment.
  *
- * Only the Firebase Web SDK's public configuration is exposed to the browser.
- * Never add private keys, service-account credentials, or provider secrets here.
+ * Only public browser configuration is exposed. Never add private keys,
+ * service-account credentials, or provider API secrets to this allowlist.
  */
-const PUBLIC_FIREBASE_KEYS = [
+const PUBLIC_CONFIG_KEYS = [
   "VITE_FIREBASE_API_KEY",
   "VITE_FIREBASE_AUTH_DOMAIN",
   "VITE_FIREBASE_PROJECT_ID",
@@ -12,6 +12,8 @@ const PUBLIC_FIREBASE_KEYS = [
   "VITE_FIREBASE_MESSAGING_SENDER_ID",
   "VITE_FIREBASE_APP_ID",
   "VITE_FIREBASE_MEASUREMENT_ID",
+  // Cloudinary cloud name is a public account identifier used by browser uploads.
+  "VITE_CLOUDINARY_CLOUD_NAME",
 ];
 
 export default {
@@ -30,12 +32,11 @@ export default {
       );
     }
 
-    // Inject only an explicit allowlist of Firebase browser config values.
-    // These values are identifiers intended for client-side Firebase SDK use,
-    // not secrets. Other Worker variables/secrets are never serialized.
+    // Only explicitly allowlisted browser configuration is serialized.
+    // Cloudinary API secrets and signed-upload credentials must stay server-side.
     if (url.pathname === "/runtime-config.js") {
       const config = Object.fromEntries(
-        PUBLIC_FIREBASE_KEYS.map((key) => [key, typeof env[key] === "string" ? env[key] : ""]),
+        PUBLIC_CONFIG_KEYS.map((key) => [key, typeof env[key] === "string" ? env[key] : ""]),
       );
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c");
 
