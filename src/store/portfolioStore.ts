@@ -263,20 +263,19 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
             set({ isAdminLoggedIn: true, adminLoginError: '' });
             return true;
         } catch (error) {
-            console.error('Firebase Auth error:', error);
             const code = (error as { code?: string })?.code;
             const messages: Record<string, string> = {
-                'auth/invalid-credential': 'The email or password is incorrect. Check the credentials in Firebase Authentication.',
-                'auth/user-not-found': 'No Firebase Authentication user exists with this email address.',
-                'auth/wrong-password': 'The password is incorrect. Try again or reset the password in Firebase Authentication.',
+                'auth/invalid-credential': 'The email or password is incorrect. Please check your details and try again.',
+                'auth/user-not-found': 'The email or password is incorrect. Please check your details and try again.',
+                'auth/wrong-password': 'The email or password is incorrect. Please check your details and try again.',
                 'auth/invalid-email': 'Enter a valid email address.',
-                'auth/too-many-requests': 'Too many login attempts. Wait a while before trying again.',
-                'auth/network-request-failed': 'A network error prevented Firebase Authentication from completing the login. Check your connection and try again.',
-                'auth/operation-not-allowed': 'Email/password sign-in is disabled for this Firebase project. Enable it under Authentication → Sign-in method.',
+                'auth/too-many-requests': 'Sign-in is temporarily unavailable after repeated attempts. Wait before trying again.',
+                'auth/network-request-failed': 'A network error prevented sign-in. Check your connection and try again.',
+                'auth/operation-not-allowed': 'Sign-in is not available. Please contact the site administrator.',
             };
             set({
                 isAdminLoggedIn: false,
-                adminLoginError: messages[code || ''] || 'Firebase could not complete sign-in. Check the browser console and Firebase Authentication settings.',
+                adminLoginError: messages[code || ''] || 'Unable to sign in right now. Please try again later.',
             });
             return false;
         }
