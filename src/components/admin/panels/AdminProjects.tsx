@@ -300,7 +300,7 @@ export const AdminProjects = () => {
         filterCat: string;
         items: Project[];
     } | null>(null);
-    const localProjects = dragOrder?.sourceProjects === projects && dragOrder.filterCat === filterCat
+    const localProjects = dragOrder && dragOrder.sourceProjects === projects && dragOrder.filterCat === filterCat
         ? dragOrder.items
         : sorted;
     const setLocalProjects = (items: Project[]) => setDragOrder({ sourceProjects: projects, filterCat, items });
