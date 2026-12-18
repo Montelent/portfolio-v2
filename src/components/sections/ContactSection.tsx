@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { Mail, MapPin, Phone, Send, Github, Linkedin, MessageSquare, Coffee } from 'lucide-react';
 import { usePortfolioStore } from '../../store/portfolioStore';
 import { SectionHeader } from '../ui/SectionHeader';
-import emailjs from '@emailjs/browser';
 
 export const ContactSection = () => {
     const { siteConfig } = usePortfolioStore();
@@ -40,6 +39,7 @@ export const ContactSection = () => {
 
         setSending(true);
         try {
+            const { default: emailjs } = await import('@emailjs/browser');
             await emailjs.send(
                 serviceId,
                 templateId,

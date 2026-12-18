@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Github, Star, Code2, ChevronDown, ChevronUp } from 'lucide-react';
 import { usePortfolioStore } from '../../store/portfolioStore';
 import type { Project } from '../../types';
-import { CertificatesSection } from './CertificatesSection';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
+const CertificatesSection = lazy(() => import('./CertificatesSection').then(module => ({ default: module.CertificatesSection })));
 
 
 const ProjectCard = ({ project }: { project: Project }) => {
@@ -17,8 +18,12 @@ const ProjectCard = ({ project }: { project: Project }) => {
                 <div className="absolute inset-0 z-20 rounded-t-3xl pointer-events-none shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)]" />
 
                 <img
-                    src={project.image}
+                    src={optimizeImageUrl(project.image, 960)}
                     alt={project.title}
+                    loading="lazy"
+                    decoding="async"
+                    width={960}
+                    height={540}
                     className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
                     style={{
                         backfaceVisibility: 'hidden',
@@ -260,7 +265,9 @@ export const ProjectsSection = () => {
                                 exit={{ opacity: 0, scale: 0.98, y: -10 }}
                                 transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
                             >
-                                <CertificatesSection />
+                                <Suspense fallback={<div className="min-h-[220px] flex items-center justify-center text-sm text-gray-400" role="status">Loading certificates…</div>}>
+                                    <CertificatesSection />
+                                </Suspense>
                             </motion.div>
                         )}
                     </AnimatePresence>

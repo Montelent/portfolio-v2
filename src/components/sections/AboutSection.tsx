@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { usePortfolioStore } from '../../store/portfolioStore';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 import { Mail, MapPin, User, FileText } from 'lucide-react';
 
 export const AboutSection = () => {
@@ -26,8 +27,12 @@ export const AboutSection = () => {
                         <div className="relative w-full max-w-[400px] aspect-square rounded-2xl overflow-hidden border-2 border-white/10 p-2 bg-gradient-to-b from-white/5 to-transparent">
                             <div className="w-full h-full rounded-xl overflow-hidden relative group">
                                 <img
-                                    src={siteConfig.profileImage || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80"}
+                                    src={optimizeImageUrl(siteConfig.profileImage || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80", 800)}
                                     alt={siteConfig.name || "Profile"}
+                                    loading="lazy"
+                                    decoding="async"
+                                    width={800}
+                                    height={800}
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     onError={(e) => { (e.target as HTMLImageElement).src = 'https://ui-avatars.com/api/?name=Montel+Anthony&size=400&background=0b1020&color=3b9eff'; }}
                                 />

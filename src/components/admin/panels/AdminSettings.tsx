@@ -4,6 +4,8 @@ import { Save, RotateCcw, User, Globe, Mail, AlertTriangle, MapPin, Camera, Load
 import { usePortfolioStore } from '../../../store/portfolioStore';
 import { useToast } from '../../ui/Toast';
 import { ImageUpload } from '../../ui/ImageUpload';
+import { cloudinaryCloudName } from '../../../config/firebase';
+import type { SiteConfig } from '../../../types';
 
 export const AdminSettings = () => {
     const { siteConfig, updateSiteConfig, resetToDefaults, configLoaded } = usePortfolioStore();
@@ -17,7 +19,7 @@ export const AdminSettings = () => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+        const cloudName = cloudinaryCloudName;
 
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
             showToast('error', 'Please select a JPG, PNG, or WEBP image.');
@@ -52,8 +54,8 @@ export const AdminSettings = () => {
 
             setForm({ ...form, profileImage: data.secure_url });
             showToast('success', 'Profile image uploaded!');
-        } catch (err: any) {
-            showToast('error', err.message || 'Error uploading profile image');
+        } catch (err: unknown) {
+            showToast('error', err instanceof Error ? err.message : 'Error uploading profile image');
         } finally {
             setIsUploadingProfile(false);
             if (fileInputRef.current) fileInputRef.current.value = '';
@@ -65,6 +67,10 @@ export const AdminSettings = () => {
             setForm({ ...siteConfig });
         }
     }, [siteConfig, configLoaded]);
+
+    const updateField = (key: keyof SiteConfig, value: string) => {
+        setForm(current => ({ ...current, [key]: value }));
+    };
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -88,7 +94,14 @@ export const AdminSettings = () => {
         }
     };
 
-    const sections = [
+    type SettingsField = {
+        key: keyof SiteConfig;
+        label: string;
+        placeholder: string;
+        type: 'text' | 'textarea' | 'url' | 'email' | 'image' | 'file';
+    };
+    type SettingsSection = { title: string; icon: React.ReactNode; fields: SettingsField[] };
+    const sections: SettingsSection[] = [
         {
             title: 'Personal Info',
             icon: <User size={18} />,
@@ -229,7 +242,7 @@ export const AdminSettings = () => {
                             ) : (
                                 <>
                                     {form.profileImage ? (
-                                        <img src={form.profileImage} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                        <img src={form.profileImage} alt="" loading="lazy" decoding="async" width={320} height={320} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                                     ) : (
                                         form.name?.[0] || 'L'
@@ -300,22 +313,22 @@ export const AdminSettings = () => {
                                         {field.type === 'textarea' ? (
                                             <textarea
                                                 className="w-full bg-[#09090b]/50 border border-white/10 hover:border-white/20 focus:border-white/30 rounded-xl px-4 py-3 text-sm focus:outline-none transition-all duration-300 min-h-[120px] resize-y text-white placeholder:text-gray-600 shadow-inner"
-                                                value={(form as any)[field.key] || ''}
-                                                onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+                                                value={String(form[field.key] ?? '')}
+                                                onChange={e => updateField(field.key, e.target.value)}
                                                 placeholder={field.placeholder}
                                             />
                                         ) : field.type === 'image' || field.type === 'file' ? (
                                             <ImageUpload
-                                                value={(form as any)[field.key] || ''}
-                                                onChange={(url) => setForm({ ...form, [field.key]: url })}
+                                                value={String(form[field.key] ?? '')}
+                                                onChange={(url) => updateField(field.key, url)}
                                                 uploadPreset={field.type === 'image' ? "projects" : "documents"}
                                             />
                                         ) : (
                                             <input
                                                 className="w-full bg-[#09090b]/50 border border-white/10 hover:border-white/20 focus:border-white/30 rounded-xl px-4 py-3 text-sm focus:outline-none transition-all duration-300 text-white placeholder:text-gray-600 shadow-inner"
                                                 type={field.type}
-                                                value={(form as any)[field.key] || ''}
-                                                onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+                                                value={String(form[field.key] ?? '')}
+                                                onChange={e => updateField(field.key, e.target.value)}
                                                 placeholder={field.placeholder}
                                             />
                                         )}

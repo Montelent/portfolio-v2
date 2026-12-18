@@ -3,25 +3,21 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ExternalLink, Github, Calendar, FolderOpen, Star, Check } from 'lucide-react';
 import { usePortfolioStore } from '../store/portfolioStore';
 import { Footer } from '../components/layout/Footer';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { updateProjectDocumentMeta } from '../lib/updateProjectDocumentMeta';
+import { optimizeImageUrl } from '../lib/optimizeImageUrl';
 
 export const ProjectDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { projects, projectsLoaded, siteConfig } = usePortfolioStore();
-    const [project, setProject] = useState(projects.find(p => p.id === id));
+    const project = projects.find(p => p.id === id);
 
     useEffect(() => {
-        if (projectsLoaded) {
-            const found = projects.find(p => p.id === id);
-            if (found) {
-                setProject(found);
-            } else {
-                navigate('/');
-            }
+        if (projectsLoaded && !project) {
+            navigate('/', { replace: true });
         }
-    }, [id, projects, projectsLoaded, navigate]);
+    }, [projectsLoaded, project, navigate]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -158,8 +154,12 @@ export const ProjectDetailsPage = () => {
                                     )
                                 ) : (
                                     <img
-                                        src={project.image}
+                                        src={optimizeImageUrl(project.image, 1600)}
                                         alt={project.title}
+                                        decoding="async"
+                                        fetchPriority="high"
+                                        width={1600}
+                                        height={900}
                                         className="w-full h-auto block relative z-10 filter drop-shadow-2xl"
                                         onError={(e) => {
                                             (e.target as HTMLImageElement).src = `https://via.placeholder.com/1200x600/12121e/58a6ff?text=${encodeURIComponent(project.title)}`;
