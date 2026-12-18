@@ -14,7 +14,7 @@ const CertForm = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSave({ ...form, id: (form as any).id || `cert-${Date.now()}` } as Certificate);
+        onSave({ ...form, id: form.id || `cert-${Date.now()}` } as Certificate);
     };
 
     return createPortal(
