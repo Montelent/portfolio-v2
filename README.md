@@ -71,6 +71,10 @@ Deploy and verify the Firestore rules in the intended Firebase project. Add the 
 
 The canonical domain is `https://portfolio.montelent.com/`. The initial HTML contains the homepage metadata and Person structured data. Public project routes set route-specific canonical, Open Graph/Twitter metadata, and CreativeWork JSON-LD after their Firestore record loads. The sitemap intentionally lists only the homepage until a reliable public project inventory can be generated at build/server time. See [docs/SEO_GEO.md](docs/SEO_GEO.md) for implementation details and crawler-rendering limitations.
 
+## Performance
+
+Phase 4 splits admin and project routes, lazy-loads admin panels and certificates, defers EmailJS until form submission, optimizes Cloudinary image delivery, reduces font weights, and configures static-asset caching. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the implementation and deployed-preview verification checklist.
+
 ## CI
 
 GitHub Actions runs ESLint and a production build on pull requests and pushes to the main and maintenance branches. A successful CI run verifies code quality checks and compilation; it does not verify Firebase credentials, Cloudflare DNS, provider configuration or production behavior.
