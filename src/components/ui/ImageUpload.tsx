@@ -82,9 +82,9 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                 throw new Error('Cloudinary returned an invalid upload URL.');
             }
             onChange(parsedUrl.toString());
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error('Upload Error:', err);
-            setError(err.message || 'Error uploading to Cloudinary');
+            setError(err instanceof Error ? err.message : 'Error uploading to Cloudinary');
         } finally {
             setIsUploading(false);
             if (fileInputRef.current) {
