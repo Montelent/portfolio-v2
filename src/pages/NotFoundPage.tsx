@@ -1,9 +1,22 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
+import { useEffect } from 'react';
 
 export const NotFoundPage = () => {
     const navigate = useNavigate();
+
+    useEffect(() => {
+        document.title = 'Page Not Found | Montelent';
+        let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+        if (!robots) {
+            robots = document.createElement('meta');
+            robots.name = 'robots';
+            document.head.appendChild(robots);
+        }
+        robots.content = 'noindex, nofollow';
+        return () => robots?.remove();
+    }, []);
 
     return (
         <div className="min-h-screen bg-[#09090b] text-white flex flex-col font-sans selection:bg-blue-500/30">

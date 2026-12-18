@@ -69,7 +69,7 @@ Deploy and verify the Firestore rules in the intended Firebase project. Add the 
 
 ## SEO
 
-The canonical domain is `https://portfolio.montelent.com/`. The initial HTML contains the main metadata and Person structured data; the app can also update selected metadata from its Firebase site configuration. The sitemap currently lists the homepage. Dynamic project pages should not be added to the sitemap until a reliable, public project URL inventory is generated.
+The canonical domain is `https://portfolio.montelent.com/`. The initial HTML contains the homepage metadata and Person structured data. Public project routes set route-specific canonical, Open Graph/Twitter metadata, and CreativeWork JSON-LD after their Firestore record loads. The sitemap intentionally lists only the homepage until a reliable public project inventory can be generated at build/server time. See [docs/SEO_GEO.md](docs/SEO_GEO.md) for implementation details and crawler-rendering limitations.
 
 ## CI
 
