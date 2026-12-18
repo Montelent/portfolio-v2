@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ExternalLink, Maximize, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePortfolioStore } from '../../store/portfolioStore';
+import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 
 export const CertificatesSection = () => {
     const { certificates } = usePortfolioStore();
@@ -22,8 +23,12 @@ export const CertificatesSection = () => {
                     >
                         <div className="w-full h-56 bg-black/40 relative overflow-hidden flex items-center justify-center border-b border-white/5 p-4 group-hover:bg-black/60 transition-colors">
                             <img
-                                src={cert.imageUrl}
+                                src={optimizeImageUrl(cert.imageUrl, 900)}
                                 alt={cert.title}
+                                loading="lazy"
+                                decoding="async"
+                                width={900}
+                                height={675}
                                 className="w-full h-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform duration-500 rounded-md"
                                 onError={(e) => { (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=No+Certificate+Image'; }}
                             />
@@ -83,8 +88,9 @@ export const CertificatesSection = () => {
                                 initial={{ scale: 0.95 }}
                                 animate={{ scale: 1 }}
                                 exit={{ scale: 0.95 }}
-                                src={selectedImage}
+                                src={optimizeImageUrl(selectedImage, 1800)}
                                 alt="Certificate Fullscreen"
+                                decoding="async"
                                 className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.5)] cursor-default"
                                 onClick={(e) => e.stopPropagation()}
                             />
