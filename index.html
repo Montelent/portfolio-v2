@@ -71,6 +71,8 @@
 
 <body>
   <div id="root"></div>
+  <!-- Cloudflare Workers may populate this at request time; other hosts use the empty public fallback. -->
+  <script src="/runtime-config.js"></script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
