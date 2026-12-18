@@ -23,6 +23,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
         const allowedTypes = isDocument
             ? ['application/pdf']
             : ['image/jpeg', 'image/png', 'image/webp'];
+        const maxFileSize = isDocument ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
 
         if (!allowedTypes.includes(file.type)) {
             setError(isDocument ? 'Please select a PDF document.' : 'Please select a JPG, PNG, or WEBP image.');
@@ -30,8 +31,8 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
             return;
         }
 
-        if (file.size > 10 * 1024 * 1024) {
-            setError('File size must not exceed 10MB.');
+        if (file.size > maxFileSize) {
+            setError(isDocument ? 'PDF size must not exceed 10MB.' : 'Image size must not exceed 5MB.');
             e.target.value = '';
             return;
         }
@@ -39,7 +40,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
         // Check for environment variables.
         const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 
-        if (!cloudName) {
+        if (!cloudName || !/^[a-zA-Z0-9_-]+$/.test(cloudName)) {
             setError("Cloudinary config missing. Please check your .env");
             return;
         }
@@ -67,13 +68,18 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                 }
             );
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
                 throw new Error(data.error?.message || 'Failed to upload image');
             }
 
-            onChange(data.secure_url);
+            const uploadedUrl = typeof data.secure_url === 'string' ? data.secure_url : '';
+            const parsedUrl = uploadedUrl ? new URL(uploadedUrl) : null;
+            if (!parsedUrl || parsedUrl.protocol !== 'https:' || !parsedUrl.hostname.endsWith('cloudinary.com')) {
+                throw new Error('Cloudinary returned an invalid upload URL.');
+            }
+            onChange(parsedUrl.toString());
         } catch (err: any) {
             console.error('Upload Error:', err);
             setError(err.message || 'Error uploading to Cloudinary');
@@ -137,7 +143,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                             {isUploading ? 'Uploading to Cloudinary...' : 'Click to upload image'}
                         </p>
                         <p className="text-xs text-gray-500 mt-1">
-                            {uploadPreset === 'documents' ? 'PDF up to 10MB' : 'PNG, JPG, WEBP up to 10MB'}
+                            {uploadPreset === 'documents' ? 'PDF up to 10MB' : 'PNG, JPG, WEBP up to 5MB'}
                         </p>
                     </div>
                 </div>
@@ -146,7 +152,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
             <input
                 ref={fileInputRef}
                 type="file"
-                accept={uploadPreset === 'documents' ? ".pdf" : "image/*"}
+                accept={uploadPreset === 'documents' ? 'application/pdf' : 'image/jpeg,image/png,image/webp'}
                 onChange={handleUpload}
                 className="hidden"
             />
