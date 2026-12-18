@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink, Github, Calendar, FolderOpen, Star, Check } fr
 import { usePortfolioStore } from '../store/portfolioStore';
 import { Footer } from '../components/layout/Footer';
 import { useEffect, useState } from 'react';
+import { updateProjectDocumentMeta } from '../lib/updateProjectDocumentMeta';
 
 export const ProjectDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -25,6 +26,13 @@ export const ProjectDetailsPage = () => {
     useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
+
+    // Route-specific SEO metadata and structured data for public project pages.
+    useEffect(() => {
+        if (projectsLoaded && project) {
+            updateProjectDocumentMeta(project, siteConfig);
+        }
+    }, [projectsLoaded, project, siteConfig]);
 
     if (!projectsLoaded || !project) {
         return (
