@@ -11,10 +11,23 @@ export const ContactSection = () => {
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
     const [sendError, setSendError] = useState('');
+    const [website, setWebsite] = useState(''); // Honeypot: legitimate visitors leave this empty.
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSendError('');
+
+        // Quietly discard obvious automated submissions. This is a deterrent only;
+        // provider-side rate limits and CAPTCHA/verification are still required.
+        if (website) return;
+
+        const name = formData.name.trim();
+        const email = formData.email.trim();
+        const message = formData.message.trim();
+        if (!name || name.length > 100 || !email || email.length > 254 || !message || message.length > 5000) {
+            setSendError('Please enter a valid name, email address, and message (maximum 5,000 characters).');
+            return;
+        }
 
         const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
         const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -31,10 +44,10 @@ export const ContactSection = () => {
                 serviceId,
                 templateId,
                 {
-                    name: formData.name,
-                    email: formData.email,
-                    message: formData.message,
-                    title: `New message from ${formData.name}`,
+                    name,
+                    email,
+                    message,
+                    title: `New message from ${name}`,
                 },
                 publicKey
             );
@@ -153,6 +166,10 @@ export const ContactSection = () => {
                                 </div>
                             ) : (
                                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                                    <div className="absolute -left-[10000px]" aria-hidden="true">
+                                        <label htmlFor="contact-website">Leave this field empty</label>
+                                        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                                    </div>
                                     {sendError && (
                                         <p role="alert" className="text-sm text-red-400" aria-live="polite">
                                             {sendError}
@@ -166,6 +183,8 @@ export const ContactSection = () => {
                                             required
                                             className="input"
                                             placeholder="John Doe"
+                                            maxLength={100}
+                                            autoComplete="name"
                                             value={formData.name}
                                             onChange={(e) => setFormData((f) => ({ ...f, name: e.target.value }))}
                                         />
@@ -178,6 +197,8 @@ export const ContactSection = () => {
                                             required
                                             className="input"
                                             placeholder="john@example.com"
+                                            maxLength={254}
+                                            autoComplete="email"
                                             value={formData.email}
                                             onChange={(e) => setFormData((f) => ({ ...f, email: e.target.value }))}
                                         />
@@ -189,6 +210,7 @@ export const ContactSection = () => {
                                             required
                                             className="input textarea"
                                             placeholder="Tell me about your project..."
+                                            maxLength={5000}
                                             value={formData.message}
                                             onChange={(e) => setFormData((f) => ({ ...f, message: e.target.value }))}
                                             rows={5}
