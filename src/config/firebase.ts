@@ -10,6 +10,7 @@ type PublicFirebaseConfig = {
     VITE_FIREBASE_MESSAGING_SENDER_ID?: string;
     VITE_FIREBASE_APP_ID?: string;
     VITE_FIREBASE_MEASUREMENT_ID?: string;
+    VITE_CLOUDINARY_CLOUD_NAME?: string;
 };
 
 declare global {
@@ -53,3 +54,8 @@ export const db = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 export const auth = getAuth(app);
+
+// Cloudinary's cloud name is a public identifier used by unsigned browser uploads.
+// Private API keys and signing secrets must never be exposed to this client bundle.
+export const cloudinaryCloudName =
+    runtimeConfig?.VITE_CLOUDINARY_CLOUD_NAME || import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || '';
