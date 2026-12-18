@@ -76,7 +76,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
 
             const uploadedUrl = typeof data.secure_url === 'string' ? data.secure_url : '';
             const parsedUrl = uploadedUrl ? new URL(uploadedUrl) : null;
-            if (!parsedUrl || parsedUrl.protocol !== 'https:' || !parsedUrl.hostname.endsWith('cloudinary.com')) {
+            if (!parsedUrl || parsedUrl.protocol !== 'https:' || !(parsedUrl.hostname === 'cloudinary.com' || parsedUrl.hostname.endsWith('.cloudinary.com'))) {
                 throw new Error('Cloudinary returned an invalid upload URL.');
             }
             onChange(parsedUrl.toString());
