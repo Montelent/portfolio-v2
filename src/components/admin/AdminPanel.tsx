@@ -118,6 +118,7 @@ export const AdminPanel = () => {
                         <button
                             onClick={() => isMobile ? setMobileMenuOpen(false) : setCollapsed(!_collapsed)}
                             className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                            aria-label={isMobile ? "Close admin navigation" : (_collapsed ? "Expand admin navigation" : "Collapse admin navigation")}
                         >
                             <Menu size={18} />
                         </button>
@@ -283,7 +284,7 @@ export const AdminPanel = () => {
             >
                 {/* Topbar */}
                 <header
-                    className="h-14 shrink-0 flex items-center justify-between px-6 sticky top-0 z-40"
+                    className="h-14 shrink-0 flex items-center justify-between px-3 sm:px-6 sticky top-0 z-40"
                     style={{
                         background: 'rgba(0,0,0,0.85)',
                         backdropFilter: 'blur(12px)',
@@ -296,14 +297,16 @@ export const AdminPanel = () => {
                             <button
                                 onClick={() => setMobileMenuOpen(true)}
                                 className="p-2 -ml-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                                aria-label="Open admin navigation"
+                                aria-expanded={mobileMenuOpen}
                             >
                                 <Menu size={18} />
                             </button>
                         )}
-                        <div className="flex items-center gap-2 text-sm pl-2">
+                        <div className="flex items-center gap-2 text-sm pl-1 sm:pl-2 min-w-0">
                             <span className="text-gray-600">Admin</span>
                             <span className="text-gray-700">/</span>
-                            <span className="text-gray-200 font-medium">{activeItem?.label}</span>
+                            <span className="text-gray-200 font-medium truncate">{activeItem?.label || "Dashboard"}</span>
                         </div>
                     </div>
 
@@ -318,7 +321,7 @@ export const AdminPanel = () => {
                             href="/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-colors"
+                            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-white transition-colors"
                             style={{ border: '1px solid rgba(255,255,255,0.08)' }}
                         >
                             <Eye size={13} />
@@ -328,7 +331,7 @@ export const AdminPanel = () => {
                 </header>
 
                 {/* Content */}
-                <div className="flex-1 p-8">
+                <div className="flex-1 p-4 sm:p-6 lg:p-8">
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={activePanel}
