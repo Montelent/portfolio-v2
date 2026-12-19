@@ -433,8 +433,8 @@ export const AdminProjects = () => {
 
             {/* Project List */}
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
-                <button type="button" onClick={() => setSelectedIds(selectedIds.length === localProjects.length ? [] : localProjects.map((project) => project.id))} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-gray-300 hover:bg-white/5">
-                    {localProjects.length > 0 && localProjects.every((project) => selectedIds.includes(project.id)) ? 'Clear selection' : 'Select visible'}
+                <button type="button" onClick={() => setSelectedIds(localProjects.every((project) => selectedIds.includes(project.id)) ? selectedIds.filter((id) => !localProjects.some((project) => project.id === id)) : [...new Set([...selectedIds, ...localProjects.map((project) => project.id)])])} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-gray-300 hover:bg-white/5">
+                    {localProjects.length > 0 && localProjects.every((project) => selectedIds.includes(project.id)) ? 'Clear visible selection' : 'Select visible'}
                 </button>
                 <span className="text-xs text-gray-400" aria-live="polite">{selectedIds.length} selected</span>
                 {selectedIds.length > 0 && (confirmBulkDelete ? <><span className="text-xs text-red-300">Delete {selectedIds.length} selected projects?</span><button type="button" disabled={bulkDeleting} onClick={() => void handleBulkDelete()} className="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{bulkDeleting ? 'Deleting…' : 'Confirm delete'}</button><button type="button" onClick={() => setConfirmBulkDelete(false)} className="rounded-lg px-3 py-2 text-xs text-gray-300 hover:bg-white/5">Cancel</button></> : <button type="button" onClick={() => setConfirmBulkDelete(true)} className="rounded-lg border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10">Delete selected</button>)}
