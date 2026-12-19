@@ -27,6 +27,7 @@ interface PortfolioStore {
     addProject: (project: Project) => Promise<void>;
     updateProject: (id: string, project: Partial<Project>) => Promise<void>;
     deleteProject: (id: string) => Promise<void>;
+    deleteProjects: (ids: string[]) => Promise<void>;
     reorderProjects: (projects: Project[]) => Promise<void>;
 
     // Config actions
@@ -46,6 +47,7 @@ interface PortfolioStore {
     addCertificate: (cert: Certificate) => Promise<void>;
     updateCertificate: (id: string, cert: Partial<Certificate>) => Promise<void>;
     deleteCertificate: (id: string) => Promise<void>;
+    deleteCertificates: (ids: string[]) => Promise<void>;
     reorderCertificates: (certs: Certificate[]) => Promise<void>;
 
     // Admin actions
@@ -183,6 +185,17 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
         await safeFbCall(() => deleteDoc(doc(db, 'projects', id)));
     },
 
+    deleteProjects: async (ids) => {
+        const uniqueIds = [...new Set(ids)].filter(Boolean);
+        await safeFbCall(async () => {
+            for (let offset = 0; offset < uniqueIds.length; offset += 450) {
+                const batch = writeBatch(db);
+                uniqueIds.slice(offset, offset + 450).forEach((id) => batch.delete(doc(db, 'projects', id)));
+                await batch.commit();
+            }
+        });
+    },
+
     reorderProjects: async (projects) => {
         // Let the snapshot handle the reorder to maintain a single source of truth
         await safeFbCall(async () => {
@@ -234,6 +247,17 @@ export const usePortfolioStore = create<PortfolioStore>((set, get) => ({
 
     deleteCertificate: async (id) => {
         await safeFbCall(() => deleteDoc(doc(db, 'certificates', id)));
+    },
+
+    deleteCertificates: async (ids) => {
+        const uniqueIds = [...new Set(ids)].filter(Boolean);
+        await safeFbCall(async () => {
+            for (let offset = 0; offset < uniqueIds.length; offset += 450) {
+                const batch = writeBatch(db);
+                uniqueIds.slice(offset, offset + 450).forEach((id) => batch.delete(doc(db, 'certificates', id)));
+                await batch.commit();
+            }
+        });
     },
 
     reorderCertificates: async (certs) => {
