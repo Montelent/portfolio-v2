@@ -7,6 +7,7 @@ on:
       - main
       - "fix/**"
       - "chore/**"
+      - "ops/**"
 
 permissions:
   contents: read
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Lint and production build
+    name: Lint, test, and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -34,6 +35,9 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: Run automated tests
+        run: npm test
 
       - name: Build production assets
         run: npm run build

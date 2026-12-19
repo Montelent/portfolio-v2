@@ -1,0 +1,29 @@
+name: Production uptime
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check production endpoints
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check canonical homepage
+        run: curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --max-time 30 https://portfolio.montelent.com/ --output /dev/null
+
+      - name: Check canonical admin SPA route
+        run: curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --max-time 30 https://portfolio.montelent.com/admin --output /dev/null
+
+      - name: Check Workers health endpoint
+        run: |
+          response="$(curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --max-time 30 https://portfolio-v2.vitel.workers.dev/__health)"
+          echo "$response" | grep -q '"status":"ok"'
