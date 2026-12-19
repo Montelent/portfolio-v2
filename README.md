@@ -27,11 +27,12 @@ Fill in the Firebase values in `.env.local`. Optional Cloudinary and EmailJS set
 
 ```bash
 npm run lint
+npm test
 npm run typecheck
 npm run build
 ```
 
-The production build is written to `dist/`.
+The production build is written to `dist/`. The built-in Node test suite covers the Worker health endpoint, public runtime-config allowlist, and static asset security/cache headers.
 
 ## Cloudflare deployment
 
@@ -76,6 +77,12 @@ The canonical domain is `https://portfolio.montelent.com/`. The initial HTML con
 
 Phase 4 splits admin and project routes, lazy-loads admin panels and certificates, defers EmailJS until form submission, optimizes Cloudinary image delivery, reduces font weights, and configures static-asset caching. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the implementation and deployed-preview verification checklist.
 
+## Production monitoring and recovery
+
+Phase 6 adds automated Worker tests, CodeQL analysis, weekly Dependabot updates, and a 15-minute uptime workflow for the canonical site and Workers health endpoint. Workers observability is enabled in Wrangler configuration. Backup and restore procedures, monitoring boundaries, and incident response steps are documented in [docs/PRODUCTION_MONITORING.md](docs/PRODUCTION_MONITORING.md).
+
+GitHub repository-level secret scanning/push protection, Cloudflare alert configuration, browser error telemetry, and scheduled Firestore/Cloudinary backups require account/provider setup; the repository documentation identifies these boundaries and setup steps.
+
 ## CI
 
-GitHub Actions runs ESLint and a production build on pull requests and pushes to the main and maintenance branches. A successful CI run verifies code quality checks and compilation; it does not verify Firebase credentials, Cloudflare DNS, provider configuration or production behavior.
+GitHub Actions runs ESLint, Node tests, and the production build on pull requests and pushes to main and maintenance branches. CodeQL analyzes JavaScript/TypeScript, Dependabot checks npm and GitHub Actions dependencies weekly, and a separate scheduled workflow checks production availability. Successful CI does not verify Firebase credentials, Cloudflare DNS, provider configuration, or all production behavior.
