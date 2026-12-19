@@ -121,6 +121,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <button
                             type="button"
                             onClick={() => setIsFullscreen(true)}
+                            disabled={isUploading}
                             className="bg-gray-600/80 hover:bg-gray-500 text-white p-2 rounded-lg transition-colors"
                             title="View Larger"
                         >
@@ -129,6 +130,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
+                            disabled={isUploading}
                             className="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg transition-colors"
                             title="Replace Image"
                         >
@@ -137,6 +139,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <button
                             type="button"
                             onClick={() => onChange('')}
+                            disabled={isUploading}
                             className="bg-red-500/80 hover:bg-red-500 text-white p-2 rounded-lg transition-colors"
                             title="Remove Image"
                         >
@@ -146,8 +149,8 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                 </div>
             ) : (
                 <div
-                    onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-white/10 hover:border-blue-500/50 rounded-xl p-8 bg-[#09090b] text-center cursor-pointer transition-colors flex flex-col items-center justify-center gap-3 group"
+                    onClick={() => { if (!isUploading) fileInputRef.current?.click(); }}
+                    className={`border-2 border-dashed border-white/10 hover:border-blue-500/50 rounded-xl p-8 bg-[#09090b] text-center cursor-pointer transition-colors flex flex-col items-center justify-center gap-3 ${isUploading ? "cursor-wait opacity-70" : ""} group`}
                 >
                     <div className="p-3 bg-white/5 group-hover:bg-blue-500/10 rounded-full transition-colors text-gray-400 group-hover:text-blue-400">
                         {isUploading ? <Loader2 size={24} className="animate-spin" /> : <ImageIcon size={24} />}
@@ -167,6 +170,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                 ref={fileInputRef}
                 type="file"
                 accept={uploadPreset === 'documents' ? 'application/pdf' : 'image/jpeg,image/png,image/webp'}
+                disabled={isUploading}
                 onChange={handleUpload}
                 className="hidden"
             />
