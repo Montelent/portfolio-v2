@@ -6,15 +6,21 @@ import { usePortfolioStore } from '../../../store/portfolioStore';
 import { useToast } from '../../ui/Toast';
 import { ImageUpload } from '../../ui/ImageUpload';
 import type { Certificate } from '../../../types';
+import { validateCertificateContent } from '../../../lib/adminValidation';
 
 const CertForm = ({
     cert, onSave, onCancel, isNew,
 }: { cert: Partial<Certificate>; onSave: (c: Certificate) => void; onCancel: () => void; isNew: boolean }) => {
+    const [validationError, setValidationError] = useState<string | null>(null);
     const [form, setForm] = useState({ title: '', issuer: '', date: '', imageUrl: '', description: '', link: '', order: 0, ...cert });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onSave({ ...form, id: form.id || `cert-${Date.now()}` } as Certificate);
+        const saved = { ...form, id: form.id || `cert-${Date.now()}` } as Certificate;
+        const validation = validateCertificateContent(saved);
+        if (validation) { setValidationError(validation); return; }
+        setValidationError(null);
+        onSave(saved);
     };
 
     return createPortal(
@@ -42,6 +48,7 @@ const CertForm = ({
                 </div>
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-6 relative z-10">
+                    {validationError && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{validationError}</p>}
                     <div className="space-y-2">
                         <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Course/Certificate Title *</label>
                         <input className="w-full bg-white/[0.02] border border-white/10 rounded-xl px-4 py-3 placeholder:text-gray-600 focus:outline-none focus:border-blue-500/50 focus:bg-white/[0.04] transition-all duration-300 text-white" required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="AWS Certified Solutions Architect" />
@@ -89,12 +96,15 @@ const CertForm = ({
 };
 
 export const AdminCertificates = () => {
-    const { certificates, addCertificate, updateCertificate, deleteCertificate, reorderCertificates, configLoaded } = usePortfolioStore();
+    const { certificates, addCertificate, updateCertificate, deleteCertificate, deleteCertificates, reorderCertificates, configLoaded } = usePortfolioStore();
     const { showToast } = useToast();
     const [editing, setEditing] = useState<Certificate | null>(null);
     const [addingNew, setAddingNew] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
     const [viewImage, setViewImage] = useState<string | null>(null);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+    const [bulkDeleting, setBulkDeleting] = useState(false);
 
     const handleSave = async (c: Certificate) => {
         try {
@@ -126,6 +136,20 @@ export const AdminCertificates = () => {
     };
 
     const sortedCerts = [...certificates].sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    const handleBulkDelete = async () => {
+        if (!selectedIds.length) return;
+        setBulkDeleting(true);
+        try {
+            await deleteCertificates(selectedIds);
+            showToast('success', `${selectedIds.length} certificate(s) deleted.`);
+            setSelectedIds([]);
+            setConfirmBulkDelete(false);
+        } catch (error) {
+            console.error('Unable to bulk delete certificates:', error);
+            showToast('error', 'Selected certificates could not be deleted.');
+        } finally { setBulkDeleting(false); }
+    };
 
     const moveCert = async (index: number, direction: -1 | 1) => {
         if (index + direction < 0 || index + direction >= sortedCerts.length) return;
@@ -173,6 +197,12 @@ export const AdminCertificates = () => {
                 </button>
             </div>
 
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <button type="button" onClick={() => setSelectedIds(sortedCerts.every((cert) => selectedIds.includes(cert.id)) ? selectedIds.filter((id) => !sortedCerts.some((cert) => cert.id === id)) : [...new Set([...selectedIds, ...sortedCerts.map((cert) => cert.id)])])} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-gray-300 hover:bg-white/5">{sortedCerts.length > 0 && sortedCerts.every((cert) => selectedIds.includes(cert.id)) ? 'Clear selection' : 'Select all'}</button>
+                <span className="text-xs text-gray-400" aria-live="polite">{selectedIds.length} selected</span>
+                {selectedIds.length > 0 && (confirmBulkDelete ? <><span className="text-xs text-red-300">Delete {selectedIds.length} selected certificates?</span><button type="button" disabled={bulkDeleting} onClick={() => void handleBulkDelete()} className="rounded-lg bg-red-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{bulkDeleting ? 'Deleting…' : 'Confirm delete'}</button><button type="button" onClick={() => setConfirmBulkDelete(false)} className="rounded-lg px-3 py-2 text-xs text-gray-300 hover:bg-white/5">Cancel</button></> : <button type="button" onClick={() => setConfirmBulkDelete(true)} className="rounded-lg border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10">Delete selected</button>)}
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mt-6 pb-8">
                 <AnimatePresence>
                     {sortedCerts.map((cert, index) => (
@@ -184,6 +214,7 @@ export const AdminCertificates = () => {
                             exit={{ opacity: 0, scale: 0.95 }}
                             className="bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 hover:border-white/10 rounded-2xl overflow-hidden group transition-colors duration-300 flex flex-col sm:flex-row relative z-0"
                         >
+                            <label className="absolute left-3 top-3 z-20 flex items-center rounded-lg bg-black/70 p-2 text-xs text-gray-300"><input type="checkbox" checked={selectedIds.includes(cert.id)} onChange={(e) => setSelectedIds((current) => e.target.checked ? [...new Set([...current, cert.id])] : current.filter((id) => id !== cert.id))} aria-label={`Select ${cert.title}`} className="h-4 w-4 accent-blue-500" /><span className="sr-only">Select certificate</span></label>
                             <div
                                 className="w-full sm:w-56 h-48 shrink-0 bg-black/40 border-b sm:border-b-0 sm:border-r border-white/5 relative overflow-hidden flex items-center justify-center p-4 group/img cursor-pointer"
                                 onClick={() => setViewImage(cert.imageUrl)}

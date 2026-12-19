@@ -4,6 +4,11 @@ import { UploadCloud, X, Loader2, Image as ImageIcon, Maximize } from 'lucide-re
 import { cloudinaryCloudName } from '../../config/firebase';
 import { optimizeImageUrl } from '../../lib/optimizeImageUrl';
 
+interface CloudinaryUploadResponse {
+    secure_url?: string;
+    error?: { message?: string };
+}
+
 interface ImageUploadProps {
     value: string;
     onChange: (url: string) => void;
@@ -13,6 +18,7 @@ interface ImageUploadProps {
 
 export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: ImageUploadProps) => {
     const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
     const [error, setError] = useState<string | null>(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +59,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
         }
 
         setIsUploading(true);
+        setUploadProgress(0);
         setError(null);
 
         const formData = new FormData();
@@ -62,19 +69,23 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
 
         try {
             const endpointType = uploadPreset === 'documents' ? 'auto' : 'image';
-            const response = await fetch(
-                `https://api.cloudinary.com/v1_1/${cloudName}/${endpointType}/upload`,
-                {
-                    method: 'POST',
-                    body: formData,
-                }
-            );
-
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                throw new Error(data.error?.message || 'Failed to upload image');
-            }
+            const data = await new Promise<CloudinaryUploadResponse>((resolve, reject) => {
+                const request = new XMLHttpRequest();
+                request.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/${endpointType}/upload`);
+                request.upload.addEventListener('progress', (event) => {
+                    if (event.lengthComputable) setUploadProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+                });
+                request.addEventListener('load', () => {
+                    let payload: CloudinaryUploadResponse = {};
+                    try { payload = JSON.parse(request.responseText) as CloudinaryUploadResponse; } catch { /* handled below */ }
+                    if (request.status >= 200 && request.status < 300) resolve(payload);
+                    else reject(new Error(payload.error?.message || 'Cloudinary upload failed. Please try again.'));
+                });
+                request.addEventListener('error', () => reject(new Error('Network error while uploading. Check your connection and try again.')));
+                request.addEventListener('abort', () => reject(new Error('Upload was cancelled.')));
+                request.send(formData);
+            });
+            setUploadProgress(100);
 
             const uploadedUrl = typeof data.secure_url === 'string' ? data.secure_url : '';
             const parsedUrl = uploadedUrl ? new URL(uploadedUrl) : null;
@@ -87,6 +98,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
             setError(err instanceof Error ? err.message : 'Error uploading to Cloudinary');
         } finally {
             setIsUploading(false);
+            setUploadProgress(0);
             if (fileInputRef.current) {
                 fileInputRef.current.value = ''; // Reset input
             }
@@ -109,6 +121,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <button
                             type="button"
                             onClick={() => setIsFullscreen(true)}
+                            disabled={isUploading}
                             className="bg-gray-600/80 hover:bg-gray-500 text-white p-2 rounded-lg transition-colors"
                             title="View Larger"
                         >
@@ -117,6 +130,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
+                            disabled={isUploading}
                             className="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg transition-colors"
                             title="Replace Image"
                         >
@@ -125,6 +139,7 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                         <button
                             type="button"
                             onClick={() => onChange('')}
+                            disabled={isUploading}
                             className="bg-red-500/80 hover:bg-red-500 text-white p-2 rounded-lg transition-colors"
                             title="Remove Image"
                         >
@@ -134,8 +149,8 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                 </div>
             ) : (
                 <div
-                    onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-white/10 hover:border-blue-500/50 rounded-xl p-8 bg-[#09090b] text-center cursor-pointer transition-colors flex flex-col items-center justify-center gap-3 group"
+                    onClick={() => { if (!isUploading) fileInputRef.current?.click(); }}
+                    className={`border-2 border-dashed border-white/10 hover:border-blue-500/50 rounded-xl p-8 bg-[#09090b] text-center cursor-pointer transition-colors flex flex-col items-center justify-center gap-3 ${isUploading ? "cursor-wait opacity-70" : ""} group`}
                 >
                     <div className="p-3 bg-white/5 group-hover:bg-blue-500/10 rounded-full transition-colors text-gray-400 group-hover:text-blue-400">
                         {isUploading ? <Loader2 size={24} className="animate-spin" /> : <ImageIcon size={24} />}
@@ -155,11 +170,13 @@ export const ImageUpload = ({ value, onChange, className = '', uploadPreset }: I
                 ref={fileInputRef}
                 type="file"
                 accept={uploadPreset === 'documents' ? 'application/pdf' : 'image/jpeg,image/png,image/webp'}
+                disabled={isUploading}
                 onChange={handleUpload}
                 className="hidden"
             />
 
-            {error && <p className="text-xs text-red-400">{error}</p>}
+            {isUploading && <div className="space-y-1" role="status" aria-live="polite"><div className="flex justify-between text-xs text-gray-400"><span>Uploading to Cloudinary…</span><span>{uploadProgress}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress}><div className="h-full rounded-full bg-blue-500 transition-[width] duration-150" style={{ width: `${uploadProgress}%` }} /></div></div>}
+            {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
 
             {/* Fallback to manual URL entry just in case */}
             <div className="mt-2 flex items-center gap-2">
